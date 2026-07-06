@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Wallet {
+  id        Int      @id @default(autoincrement())
+  playerId  String   @unique 
+  balance   Int      @default(0)
+  updatedAt DateTime @updatedAt
+  
+  inventory InventoryItem[]
+
+  @@map("wallets")
+}
+
+model InventoryItem {
+  id          Int      @id @default(autoincrement())
+  playerId    String
+  itemId      String
+  purchasedAt DateTime @default(now())
+
+  wallet      Wallet   @relation(fields: [playerId], references: [playerId])
+
+  @@map("inventory_items")
+}
+
+model ClaimedReward {
+  id        Int      @id @default(autoincrement())
+  playerId  String
+  rewardId  String
+  claimedAt DateTime @default(now())
+
+  @@unique([playerId, rewardId])
+  @@map("claimed_rewards")
+}
+
+model IdempotencyRecord {
+  key          String   @id 
+  responseBody Json?    
+  status       String  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("idempotency_records")
+}
